@@ -1,0 +1,116 @@
+*zoxide.txt*  Change directory with zoxide and the Snacks picker
+
+==============================================================================
+CONTENTS                                                     *zoxide-contents*
+
+  1. Introduction ........................ |zoxide-introduction|
+  2. Requirements ........................ |zoxide-requirements|
+  3. Commands ............................ |zoxide-commands|
+  4. Mappings ............................ |zoxide-mappings|
+  5. Configuration ....................... |zoxide-config|
+  6. Lua API ............................. |zoxide-api|
+
+==============================================================================
+1. INTRODUCTION                                          *zoxide-introduction*
+
+nvim-zoxide changes Neovim's working directory using zoxide. Choose a
+directory from a snacks.nvim picker, or jump straight to one. Each directory
+you change to is added to the zoxide database, like running `z` in a shell.
+
+==============================================================================
+2. REQUIREMENTS                                          *zoxide-requirements*
+
+  - Neovim 0.11 or newer (|vim.system()| and |vim.fs.abspath()|)
+  - zoxide on your $PATH, or the `exe` option pointing at it
+  - snacks.nvim with the picker enabled, for the interactive picker only.
+    `:Zoxide {dir}` does not need it.
+
+==============================================================================
+3. COMMANDS                                                  *zoxide-commands*
+
+                                                                     *:Zoxide*
+:Zoxide [{dir}]         Change the working directory.
+
+                        Without {dir}, opens the Snacks zoxide picker and
+                        changes to the selected entry. If what you typed in
+                        the picker matches no entry, that text is used as the
+                        directory instead.
+
+                        With {dir}, changes to it directly. {dir} completes
+                        directory names.
+
+                        The directory is changed with the method set by the
+                        `cd` option (|zoxide-config|), and then added to the
+                        zoxide database.
+
+==============================================================================
+4. MAPPINGS                                                  *zoxide-mappings*
+
+No mappings are created by default.
+
+                                                     *<Plug>(zoxide-pick)*
+<Plug>(zoxide-pick)     Open the picker and change directory. Normal mode.
+
+<Plug> mappings must be recursive, so use `remap = true`: >lua
+    vim.keymap.set("n", "<leader>fz", "<Plug>(zoxide-pick)", {
+      remap = true,
+      desc = "Zoxide change directory",
+    })
+<
+Or call the function directly, which also works with lazy.nvim `keys`: >lua
+    vim.keymap.set("n", "<leader>fz", function()
+      require("zoxide").zoxide()
+    end, { desc = "Zoxide change directory" })
+<
+
+==============================================================================
+5. CONFIGURATION                                               *zoxide-config*
+
+Pass options to `setup()`. With lazy.nvim, `opts = {}` in the plugin spec
+does this for you. Defaults: >lua
+    require("zoxide").setup({
+      exe = "zoxide",
+      cd = "tcd",
+    })
+<
+                                                              *zoxide-config-exe*
+exe ~
+    Type: `string`    Default: `"zoxide"`
+
+    Name or full path of the zoxide executable. When it cannot be found,
+    `setup()` and |zoxide.cd()| report an error.
+
+                                                              *zoxide-config-cd*
+cd ~
+    Type: `"tcd"|"lcd"|"cd"|fun(dir: string): boolean`    Default: `"tcd"`
+
+    How to change directory:
+      "tcd"   |:tcd|, local to the current tab page
+      "lcd"   |:lcd|, local to the current window
+      "cd"    |:cd|, global
+
+    A function receives the directory and returns true on success. It
+    replaces the built-in behavior completely, so the zoxide database is NOT
+    updated automatically; run `zoxide add` yourself if you want that.
+
+==============================================================================
+6. LUA API                                                       *zoxide-api*
+
+                                                                *zoxide.setup()*
+require("zoxide").setup([{opts}])
+    Merge {opts} over the defaults and store the result. Optional: the
+    defaults apply if you never call it.
+
+                                                                   *zoxide.cd()*
+require("zoxide").cd({dir}, [{opts}])
+    Change to {dir} using the configured method, then add it to the zoxide
+    database. {opts} overrides the stored configuration for this call only.
+    Returns true on success, false on failure. Failures are reported with
+    |vim.notify()|.
+
+                                                               *zoxide.zoxide()*
+require("zoxide").zoxide([{dir}], [{opts}])
+    Same as |zoxide.cd()| when {dir} is given. Otherwise opens the picker.
+
+==============================================================================
+ vim:tw=78:ts=8:ft=help:norl:

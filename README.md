@@ -18,7 +18,7 @@ With [lazy.nvim](https://github.com/folke/lazy.nvim) / LazyVim:
 
 ```lua
 {
-  "<user>/nvim-zoxide", -- replace with the repository you installed this from
+  "<user>/nvim-zoxide",
   dependencies = { "folke/snacks.nvim" },
   cmd = "Zoxide",
   keys = {

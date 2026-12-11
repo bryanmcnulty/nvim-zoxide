@@ -1,0 +1,8 @@
+describe("zoxide health", function()
+	it("runs :checkhealth zoxide without errors", function()
+		require("zoxide").setup({ exe = "sh" })
+		assert.has_no.errors(function()
+			require("zoxide.health").check()
+		end)
+	end)
+end)

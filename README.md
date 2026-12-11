@@ -107,3 +107,13 @@ Once installed, `:help zoxide` shows the full documentation.
 - `plugin/zoxide.lua` – registers `:Zoxide` and `<Plug>(zoxide-pick)`
 - `doc/zoxide.txt` – `:help zoxide`
 - `examples/lazyvim-spec.lua` – example lazy.nvim spec
+
+## Testing
+
+Tests use [plenary.nvim](https://github.com/nvim-lua/plenary.nvim)'s busted runner.
+
+```sh
+make test                                          # clones plenary into .tests/ on first run
+make test-file FILE=tests/zoxide/zoxide_spec.lua   # run a single spec
+PLENARY_DIR=~/.local/share/nvim/lazy/plenary.nvim make test   # reuse an existing checkout
+```

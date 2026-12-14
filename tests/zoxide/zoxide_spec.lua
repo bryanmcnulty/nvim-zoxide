@@ -13,6 +13,10 @@ vim.fn.writefile(
 vim.fn.setfperm(fake_exe, "rwxr-xr-x")
 vim.env.ZOXIDE_TEST_LOG = log_file
 
+local function norm(p)
+	return vim.fs.normalize(vim.fn.resolve(p))
+end
+
 local function read_log()
 	local lines = vim.fn.filereadable(log_file) == 1 and vim.fn.readfile(log_file) or {}
 	return vim.tbl_map(function(l)
@@ -70,7 +74,7 @@ describe("zoxide", function()
 				local ok = zoxide.cd(tmp, { cd = cmd })
 				assert.is_true(ok)
 				assert.are.same({}, errors)
-				assert.are.equal(vim.fn.resolve(tmp), vim.fn.resolve(vim.fn.getcwd()))
+				assert.are.equal(norm(tmp), norm(vim.fn.getcwd()))
 				assert.is_true(vim.wait(2000, function()
 					return #read_log() > 0
 				end))
@@ -117,7 +121,7 @@ describe("zoxide", function()
 	describe("zoxide()", function()
 		it("changes directory directly when given a path", function()
 			assert.is_true(zoxide.zoxide(tmp))
-			assert.are.equal(vim.fn.resolve(tmp), vim.fn.resolve(vim.fn.getcwd()))
+			assert.are.equal(norm(tmp), norm(vim.fn.getcwd()))
 		end)
 
 		it("opens the snacks picker without a path and cds on confirm", function()
@@ -141,7 +145,7 @@ describe("zoxide", function()
 			}
 			picker_opts.confirm(picker, { file = tmp })
 			assert.is_true(closed)
-			assert.are.equal(vim.fn.resolve(tmp), vim.fn.resolve(vim.fn.getcwd()))
+			assert.are.equal(norm(tmp), norm(vim.fn.getcwd()))
 		end)
 
 		it("falls back to the typed pattern when no item is selected", function()
@@ -158,7 +162,7 @@ describe("zoxide", function()
 					return { pattern = tmp }
 				end,
 			}, nil)
-			assert.are.equal(vim.fn.resolve(tmp), vim.fn.resolve(vim.fn.getcwd()))
+			assert.are.equal(norm(tmp), norm(vim.fn.getcwd()))
 		end)
 	end)
 
@@ -169,7 +173,7 @@ describe("zoxide", function()
 
 		it("changes directory to its argument", function()
 			vim.cmd("Zoxide " .. vim.fn.fnameescape(tmp))
-			assert.are.equal(vim.fn.resolve(tmp), vim.fn.resolve(vim.fn.getcwd()))
+			assert.are.equal(norm(tmp), norm(vim.fn.getcwd()))
 		end)
 	end)
 end)

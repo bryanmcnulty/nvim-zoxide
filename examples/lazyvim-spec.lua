@@ -1,6 +1,6 @@
 return {
   {
-    "<user>/nvim-zoxide",
+    "bryanmcnulty/nvim-zoxide",
     dependencies = { "folke/snacks.nvim" },
     cmd = "Zoxide",
     keys = {

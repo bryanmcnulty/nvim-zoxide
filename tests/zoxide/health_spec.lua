@@ -1,6 +1,6 @@
 describe("zoxide health", function()
 	it("runs :checkhealth zoxide without errors", function()
-		require("zoxide").setup({ exe = "sh" })
+		require("zoxide").setup({ exe = vim.v.progpath })
 		assert.has_no.errors(function()
 			require("zoxide.health").check()
 		end)

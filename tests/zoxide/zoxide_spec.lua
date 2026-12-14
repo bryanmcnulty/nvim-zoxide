@@ -3,14 +3,21 @@ local zoxide = require("zoxide")
 -- Fake `zoxide` executable that logs its arguments to $ZOXIDE_TEST_LOG.
 local tmp = vim.fn.tempname()
 vim.fn.mkdir(tmp, "p")
-local fake_exe = tmp .. "/fake-zoxide"
+local is_win = vim.fn.has("win32") == 1
+local fake_exe = tmp .. (is_win and "/fake-zoxide.cmd" or "/fake-zoxide")
 local log_file = tmp .. "/log"
-vim.fn.writefile({ "#!/bin/sh", 'printf "%s\\n" "$*" >> "$ZOXIDE_TEST_LOG"' }, fake_exe)
+vim.fn.writefile(
+	is_win and { "@echo %*>>\"%ZOXIDE_TEST_LOG%\"" } or { "#!/bin/sh", 'printf "%s\\n" "$*" >> "$ZOXIDE_TEST_LOG"' },
+	fake_exe
+)
 vim.fn.setfperm(fake_exe, "rwxr-xr-x")
 vim.env.ZOXIDE_TEST_LOG = log_file
 
 local function read_log()
-	return vim.fn.filereadable(log_file) == 1 and vim.fn.readfile(log_file) or {}
+	local lines = vim.fn.filereadable(log_file) == 1 and vim.fn.readfile(log_file) or {}
+	return vim.tbl_map(function(l)
+		return (l:gsub("\\", "/"):gsub("%s+$", "")) -- unverified: cmd.exe echo output on Windows
+	end, lines)
 end
 
 describe("zoxide", function()
@@ -67,7 +74,7 @@ describe("zoxide", function()
 				assert.is_true(vim.wait(2000, function()
 					return #read_log() > 0
 				end))
-				assert.are.same({ "add -- " .. vim.fs.abspath(tmp) }, read_log())
+				assert.are.same({ (("add -- " .. vim.fs.abspath(tmp)):gsub("\\", "/")) }, read_log())
 			end)
 		end
 
